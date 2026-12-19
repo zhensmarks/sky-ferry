@@ -25,6 +25,11 @@ const params = new URLSearchParams(location.search);
 const SHOT = params.get('shot');
 const SEED = Number(params.get('seed') || 1);
 
+// A local error hook: a bad frame is easier to read here than in a console nobody sees.
+window.addEventListener('error', (event) => {
+  window.__err = `${event.message} @ ${event.filename || ''}:${event.lineno || 0}`;
+});
+
 const canvas = document.getElementById('game');
 const renderer = createRenderer(canvas);
 const stage = createScene(renderer);
@@ -393,7 +398,7 @@ if (SHOT) {
   showScreen(hud, 'title');
   setPhase('title');
   requestAnimationFrame(frame);
-  window.__skyFerry = { state, world, renderer, stage };
+  window.__skyFerry = { state, world, renderer, stage, step: (dt) => tick(dt) };
 }
 
 // Expose a tiny hook for local capture scripts.
